@@ -859,12 +859,16 @@ func (ss *streamingServer) onConnection(w http.ResponseWriter, r *StreamingReque
 		subscriptions: make(map[string]subscription),
 	}
 
-	c, err := websocket.Accept(w, r.Request, &websocket.AcceptOptions{
+	protocol := strings.TrimSpace(r.Header.Get("Sec-WebSocket-Protocol"))
+	acceptOpts := &websocket.AcceptOptions{
 		OnPongReceived: func(ctx context.Context, payload []byte) {
 			session.isWsAlive = true
-			return
 		},
-	})
+	}
+	if protocol != "" {
+		acceptOpts.Subprotocols = []string{protocol}
+	}
+	c, err := websocket.Accept(w, r.Request, acceptOpts)
 	if err != nil {
 		log.Printf("Websocket accept error: %v, %v", err, websocket.CloseStatus(err))
 		return err
