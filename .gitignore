@@ -32,3 +32,6 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+node_modules/
+node/
+mastodon-streaming-go
