@@ -1,5 +1,3 @@
-// ref: https://github.com/coder/websocket/tree/master/internal/examples/chat
-
 package main
 
 import (
@@ -868,6 +866,7 @@ func (ss *streamingServer) onConnection(w http.ResponseWriter, r *StreamingReque
 		},
 	})
 	if err != nil {
+		log.Printf("Websocket accept error: %v, %v", err, websocket.CloseStatus(err))
 		return err
 	}
 
@@ -900,7 +899,7 @@ func (ss *streamingServer) onConnection(w http.ResponseWriter, r *StreamingReque
 	for {
 		messageType, data, err := c.Read(context.Background())
 		if err != nil {
-			log.Printf("Websocket read error: %v", err)
+			log.Printf("Websocket read error: %v status: %d", err, websocket.CloseStatus(err))
 			break
 		}
 
