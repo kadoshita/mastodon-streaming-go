@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -675,11 +676,16 @@ func streamToWs(session *session, streamName []string) func(event string, payloa
 			"event":   event,
 			"payload": string(payload),
 		}
-		messageJson, err := json.Marshal(message)
+
+		var buf bytes.Buffer
+		encoder := json.NewEncoder(&buf)
+		encoder.SetEscapeHTML(false)
+		err := encoder.Encode(message)
 		if err != nil {
-			log.Printf("Failed to marshal message: %v", err)
+			log.Printf("Failed to encode message: %v", err)
 			return
 		}
+		messageJson := bytes.TrimRight(buf.Bytes(), "\n")
 
 		err = writeWithTimeout(context.Background(), time.Second*5, session.websocket, messageJson)
 		if err != nil {
